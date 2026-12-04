@@ -36,7 +36,19 @@ def 정제(행들, 설정):
             continue
 
         try:
-            값 = int(원값)
+            if 설정["이름"] == "수면기록" and "~" in 원값:
+                시작, 끝 = (시각.strip() for 시각 in 원값.split("~"))
+                시작시, 시작분 = map(int, 시작.split(":"))
+                끝시, 끝분 = map(int, 끝.split(":"))
+                if not (0 <= 시작시 < 24 and 0 <= 끝시 < 24
+                        and 0 <= 시작분 < 60 and 0 <= 끝분 < 60):
+                    raise ValueError
+                경과분 = (끝시 * 60 + 끝분 - 시작시 * 60 - 시작분) % (24 * 60)
+                if 경과분 == 0:
+                    raise ValueError
+                값 = 경과분 // 60 if 경과분 % 60 == 0 else 경과분 / 60
+            else:
+                값 = int(원값)
         except ValueError:
             버림["숫자가 아님"] += 1
             continue
@@ -113,3 +125,8 @@ def main():
 
 if __name__ == "__main__":
     main()
+
+
+
+   
+
